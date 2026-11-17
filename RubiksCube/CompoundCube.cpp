@@ -5,24 +5,6 @@
 #include <glm/ext.hpp>
 #include <iostream>
 
-/*CompoundCube::CompoundCube()
-{
-	m_input = InputSystem();
-	m_orientationQuaternion = glm::quat();
-	int counter = 0;
-	for (int i = 0; i < 3; ++i)
-	{
-		for (int j = 0; j < 3; ++j)
-		{
-			for (int k = 0; k < 3; ++k)
-			{
-				m_cubePositions[counter] = Cube(i, j, k);
-
-				counter++;
-			}
-		}
-	}
-}*/
 
 void CompoundCube::Initialize(GLFWwindow* window)
 {
@@ -67,35 +49,7 @@ void CompoundCube::Render(float aspectRatio)
 
 	for (Cube cube : m_cubePositions)
 	{
-		glm::mat4 compound = globalTransformation;
-
-
-		//ist tatsächlich so gewollt damit wir die cubeplätze uns merken können (B variante)
-		//glm::mat4 compound = globalTransformation; //A
-		//glm::mat4 compound = glm::translate(globalTransformation, glm::vec3((i - 1) * offset, (j - 1) * offset, (k - 1) * offset)); //B
-
-		/*if (j == 2 && i != 0 || i == 0 && k == 0) {
-
-			compound = glm::rotate(compound, glm::radians(90.0f), glm::vec3(0.0f, 1.0f, 0.0f));
-
-
-		}
-		*/
-		/*if (cube.x == 0) {
-			compound = glm::rotate(compound, glm::radians(90.0f), glm::vec3(1.0f, 0.0f, 0.0f));
-		}*/
-
-		//compound = glm::rotate(compound, glm::radians(45.0f) * (cubePosition.x % 2), glm::vec3(1.0f, 0.0f, 0.0f));
-		//compound = glm::rotate(compound, glm::radians(90.0f) * (j % 2), glm::vec3(0.0f, 1.0f, 0.0f));
-		//compound = glm::rotate(compound, glm::radians(90.0f) * (k % 2), glm::vec3(0.0f, 0.0f, 1.0f));
-		// i geht nach links, j nach oben, und k nach hinten (also ist 0,0,0 der cube der unten rechts ganz vorne ist)
-
-
-		//compound = glm::translate(compound, glm::vec3((cubePosition.x - 1) * offset, (cubePosition.y - 1) * offset, (cubePosition.z - 1) * offset)); //Verschiebt die Cubie dann tatsächlich vom local Space in den global Space //A
-
-		cube.RenderCube(compound);
-		//m_cubieRenderer.Render(compound);
-
+		cube.RenderCube(globalTransformation);
 	}
 }
 

@@ -10,7 +10,6 @@ class CompoundCube : public GameInterface
 {
 public:
 
-	//CompoundCube();
 	virtual void Initialize(GLFWwindow* window);
 	virtual void Render(float aspectRatio);
 	virtual void ClearResources();
@@ -19,8 +18,6 @@ public:
 
 
 private:
-	//CubieRenderer m_cubieRenderer;
-	//float m_turningAngle;
 	InputSystem m_input;
 	glm::quat m_orientationQuaternion;
 	std::vector<Cube> m_cubePositions;

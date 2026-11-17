@@ -1,25 +1,84 @@
 #include "Cube.h"
 #include "CubieRenderer.h"
 #include <glm/ext/matrix_transform.hpp>
+#include <glm/gtc/quaternion.hpp>
 
 CubieRenderer Cube::cubieRenderer;
-float Cube::offset = 0.0f;
+const float Cube::offset = 1.1f;
+const float Cube::pi = 3.14159;
 
-Cube::Cube(int X, int Y, int Z)
+
+Cube::Cube(int x, int y, int z) : translateCoord(x,y,z), rotateCoord(x,y,z)
 {
-	x = X;
-	y = Y;
-	z = Z;
+
+	cubeRotation = glm::quat(1.0f, glm::vec3(0.0f, 0.0f, 0.0f));
 }
 
 void Cube::Initialize()
 {
 	cubieRenderer.Initialize();
-	offset = cubieRenderer.GetCubieExtension() + 0.1f;
 }
 
-void Cube::RenderCube(glm::mat4& compound)
+void Cube::RenderCube(glm::mat4 transform)
 {
-	compound = glm::translate(compound, glm::vec3((x - 1) * offset, (y - 1) * offset, (z - 1) * offset));
-	cubieRenderer.Render(compound);
+	if (rotateCoord.y == 2) {
+		glm::quat testRotation = CreateRotateQuat(90, glm::vec3(0.0f, 1.0f, 0.0f));	// (0,2,0) -> (0,2,2) -> (2,2,2) -> (2,2,0) ->
+																					// (1,2,0) -> (0,2,1) -> (1,2,2) -> (2,2,1) ->
+		cubeRotation = testRotation * cubeRotation;
+	}
+	
+	/*if (rotateCoord.x == 0) {
+		glm::quat newRotation = CreateRotateQuat(90, glm::vec3(1.0f, 0.0f, 0.0f));	// (0,0,0) -> (0,2,0) -> (0,2,2) -> (0,0,2) ->
+																					// (0,1,0) -> (0,2,1) -> (0,1,1) -> (0,0,1) ->
+		cubeRotation = newRotation * cubeRotation;
+	}*/
+	
+	
+	 
+	transform *= glm::mat4_cast(cubeRotation);
+
+	transform = glm::translate(transform, glm::vec3((translateCoord.x - 1) * offset, (translateCoord.y - 1) * offset, (translateCoord.z - 1) * offset));
+	
+	cubieRenderer.Render(transform);
 }
+
+glm::quat Cube::CreateRotateQuat(const float angle, glm::vec3 axis)
+{
+	float radian = angle * pi/180;
+	float real = cos(radian/2);
+	for (int i = 0; i < 3; i++)
+	{
+		axis[i] *= sin(radian/2) * axis[i];
+	}
+	return glm::quat(real,axis);
+}
+// (0,0,0) ist unten rechts. x nach links, y nach oben, z nach hinten
+
+
+
+
+
+//ist tatsächlich so gewollt damit wir die cubeplätze uns merken können (B variante)
+		//glm::mat4 compound = globalTransformation; //A
+		//glm::mat4 compound = glm::translate(globalTransformation, glm::vec3((i - 1) * offset, (j - 1) * offset, (k - 1) * offset)); //B
+
+		/*if (j == 2 && i != 0 || i == 0 && k == 0) {
+
+			compound = glm::rotate(compound, glm::radians(90.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+
+
+		}
+		*/
+		/*if (cube.x == 0) {
+			compound = glm::rotate(compound, glm::radians(90.0f), glm::vec3(1.0f, 0.0f, 0.0f));
+		}*/
+
+		//compound = glm::rotate(compound, glm::radians(45.0f) * (cubePosition.x % 2), glm::vec3(1.0f, 0.0f, 0.0f));
+		//compound = glm::rotate(compound, glm::radians(90.0f) * (j % 2), glm::vec3(0.0f, 1.0f, 0.0f));
+		//compound = glm::rotate(compound, glm::radians(90.0f) * (k % 2), glm::vec3(0.0f, 0.0f, 1.0f));
+		// i geht nach links, j nach oben, und k nach hinten (also ist 0,0,0 der cube der unten rechts ganz vorne ist)
+
+
+		//compound = glm::translate(compound, glm::vec3((cubePosition.x - 1) * offset, (cubePosition.y - 1) * offset, (cubePosition.z - 1) * offset)); //Verschiebt die Cubie dann tatsächlich vom local Space in den global Space //A
+
+//m_cubieRenderer.Render(compound);
