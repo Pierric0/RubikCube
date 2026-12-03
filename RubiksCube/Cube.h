@@ -1,6 +1,12 @@
 #pragma once
 #include "CubieRenderer.h"
 #include <glm/ext/quaternion_float.hpp>
+enum class Axis {
+	X,
+	Y,
+	Z
+};
+
 class Cube
 {
 	struct Coord {
@@ -10,23 +16,26 @@ class Cube
 			y = Y;
 			z = Z;
 		}
-		//Coord() {}
+
 	};
+	
 public:
 	
 	Cube(int x, int y, int z);
 	void Initialize();
 	void RenderCube(glm::mat4 compound);
 	glm::quat CreateRotateQuat(const float angle, glm::vec3 axis);
-	Coord translateCoord;
+	void Rotate(float degree, Axis rotationAngle);
 	Coord rotateCoord;
-	//glm::quat MatToQuat(const glm::mat4& matrix);
-
 
 private:
+
+	Coord translateCoord;
 	glm::quat cubeRotation;
 	static CubieRenderer cubieRenderer;
 	const static float offset;
 	const static float pi;
 };
+
+
 

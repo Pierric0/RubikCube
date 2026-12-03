@@ -2,6 +2,7 @@
 #include "CubieRenderer.h"
 #include <glm/ext/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
+#include <iostream>
 
 CubieRenderer Cube::cubieRenderer;
 const float Cube::offset = 1.1f;
@@ -21,26 +22,14 @@ void Cube::Initialize()
 
 void Cube::RenderCube(glm::mat4 transform)
 {
-	if (rotateCoord.y == 2) {
-		glm::quat testRotation = CreateRotateQuat(90, glm::vec3(0.0f, 1.0f, 0.0f));	// (0,2,0) -> (0,2,2) -> (2,2,2) -> (2,2,0) ->
-																					// (1,2,0) -> (0,2,1) -> (1,2,2) -> (2,2,1) ->
-		cubeRotation = testRotation * cubeRotation;
-	}
-	
-	/*if (rotateCoord.x == 0) {
-		glm::quat newRotation = CreateRotateQuat(90, glm::vec3(1.0f, 0.0f, 0.0f));	// (0,0,0) -> (0,2,0) -> (0,2,2) -> (0,0,2) ->
-																					// (0,1,0) -> (0,2,1) -> (0,1,1) -> (0,0,1) ->
-		cubeRotation = newRotation * cubeRotation;
-	}*/
-	
-	
-	 
 	transform *= glm::mat4_cast(cubeRotation);
 
-	transform = glm::translate(transform, glm::vec3((translateCoord.x - 1) * offset, (translateCoord.y - 1) * offset, (translateCoord.z - 1) * offset));
+	transform = glm::translate(transform, glm::vec3((translateCoord.x) * offset, (translateCoord.y) * offset, (translateCoord.z) * offset));
 	
 	cubieRenderer.Render(transform);
 }
+
+
 
 glm::quat Cube::CreateRotateQuat(const float angle, glm::vec3 axis)
 {
@@ -48,15 +37,53 @@ glm::quat Cube::CreateRotateQuat(const float angle, glm::vec3 axis)
 	float real = cos(radian/2);
 	for (int i = 0; i < 3; i++)
 	{
-		axis[i] *= sin(radian/2) * axis[i];
+		axis[i] = sin(radian/2) * axis[i];
 	}
 	return glm::quat(real,axis);
 }
-// (0,0,0) ist unten rechts. x nach links, y nach oben, z nach hinten
+
+void Cube::Rotate(float degree, Axis axis)
+{
+	glm::vec3 rotationAngle;
+	switch (axis)
+	{
+	case Axis::X:
+		rotationAngle = glm::vec3(1.0f, 0.0f, 0.0f);
+		break;
+	case Axis::Y:
+		rotationAngle = glm::vec3(0.0f, 1.0f, 0.0f);
+		break;
+	case Axis::Z:
+		rotationAngle = glm::vec3(0.0f, 0.0f, 1.0f);
+		break;
+	default:
+		throw std::invalid_argument("Axis does not exist");
+	}
+	
+	glm::quat testRotation = CreateRotateQuat(degree, rotationAngle);	
+	cubeRotation = testRotation * cubeRotation;
+	
+	//hier setzen wir die rotateCoord neu 
+	int sinusDegree;
+	if (degree > 0) {
+		sinusDegree = 1;
+	}
+	else
+	{
+		sinusDegree = -1;
+	}
+
+		
+
+	/*if (rotateCoord.x == 0) {
+		glm::quat newRotation = CreateRotateQuat(90, glm::vec3(1.0f, 0.0f, 0.0f));	// (0,0,0) -> (0,2,0) -> (0,2,2) -> (0,0,2) ->  /\ (-1,-1) -> (1,-1) -> (1,1) -> (-1,1) ->
+																					// (0,1,0) -> (0,2,1) -> (0,1,1) -> (0,0,1) ->
+		cubeRotation = newRotation * cubeRotation;
+	}*/
+}
 
 
-
-
+// (-1,-1,-1) ist unten rechts vorne. x nach links, y nach oben, z nach hinten
 
 //ist tatsächlich so gewollt damit wir die cubeplätze uns merken können (B variante)
 		//glm::mat4 compound = globalTransformation; //A
