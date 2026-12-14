@@ -26,6 +26,8 @@ public:
 	void RenderCube(glm::mat4 compound);
 	glm::quat CreateRotateQuat(const float angle, glm::vec3 axis);
 	void Rotate(float degree, Axis rotationAngle);
+	void UpdateRotateCoord(int& firstCoord, int& secondCoord, const float& degree);
+	void ResetRotateCoord();
 	Coord rotateCoord;
 
 private:

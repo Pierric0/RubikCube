@@ -5,6 +5,7 @@
 #include <glm/ext.hpp>
 #include <iostream>
 #include <string>
+#include <glm/gtx/string_cast.hpp>
 
 
 void CompoundCube::Initialize(GLFWwindow* window)
@@ -67,7 +68,9 @@ void CompoundCube::Update(double deltaTime)
 {
 	m_input.Update();
 	if (m_input.WasKeyPressed(GLFW_KEY_SPACE))
+	{
 		m_orientationQuaternion = glm::quat(1.0f, glm::vec3(0.0f, 0.0f, 0.0f));
+	}
 
 	//Horizontale Drehungen
 	if (m_input.WasKeyPressed(GLFW_KEY_KP_9))
@@ -258,5 +261,21 @@ void CompoundCube::Update(double deltaTime)
 
 	// hier geschiet die tatsächliche Rechnung des rotationsquaternions die du dir am besten nochmal anschaust
 	m_orientationQuaternion += 0.5f * ((float)deltaTime) * velocityQuaternion * m_orientationQuaternion;
+	//glm::mat4 tempmatrix = glm::mat4_cast(m_orientationQuaternion);
+	//std::cout << glm::to_string(tempmatrix) << std::endl;
+	//std::cout << "Degree: " << glm::degrees(glm::angle(m_orientationQuaternion)) << "\tAchseX: " << glm::axis(m_orientationQuaternion).x << "\tAchseY: " << glm::axis(m_orientationQuaternion).y << "\tAchseZ: " << glm::axis(m_orientationQuaternion).z << "\n";
 	m_orientationQuaternion = normalize(m_orientationQuaternion);
+
+	glm::mat3 rotation = glm::mat3_cast(m_orientationQuaternion);
+
+	glm::vec3 right = rotation * glm::vec3(1, 0, 0);
+	glm::vec3 up = rotation * glm::vec3(0, 1, 0);
+	glm::vec3 front = rotation * glm::vec3(0, 0, 1);
+	if (xVel != 0 || yVel != 0 || zVel != 0) {
+		std::cout << glm::to_string(right) << std::endl;
+		std::cout << glm::to_string(up) << std::endl;
+		std::cout << glm::to_string(front) << std::endl;
+		std::cout << "\n\n";
+	}
 }
+
