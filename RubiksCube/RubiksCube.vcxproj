@@ -152,6 +152,7 @@
     <ClCompile Include="KeyboardObserver.cpp" />
     <ClCompile Include="RubiksCube.cpp" />
     <ClCompile Include="ShaderUtil.cpp" />
+    <ClCompile Include="Sides.cpp" />
     <ClCompile Include="TestCompoundCube.cpp" />
     <ClCompile Include="TestGlm.cpp" />
     <ClCompile Include="TestKey.cpp" />
@@ -169,6 +170,7 @@
     <ClInclude Include="InputSystem.h" />
     <ClInclude Include="KeyboardObserver.h" />
     <ClInclude Include="ShaderUtil.h" />
+    <ClInclude Include="Sides.h" />
     <ClInclude Include="TestCompoundCube.h" />
     <ClInclude Include="TestGlm.h" />
     <ClInclude Include="TestKey.h" />

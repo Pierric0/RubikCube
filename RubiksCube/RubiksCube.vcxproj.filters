@@ -93,6 +93,9 @@
     <ClCompile Include="Cube.cpp">
       <Filter>Quelldateien\MyCube</Filter>
     </ClCompile>
+    <ClCompile Include="Sides.cpp">
+      <Filter>Quelldateien</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="TestGlm.h">
@@ -138,6 +141,9 @@
       <Filter>Headerdateien\MyCube</Filter>
     </ClInclude>
     <ClInclude Include="Cube.h">
+      <Filter>Headerdateien\MyCube</Filter>
+    </ClInclude>
+    <ClInclude Include="Sides.h">
       <Filter>Headerdateien\MyCube</Filter>
     </ClInclude>
   </ItemGroup>

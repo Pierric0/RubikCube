@@ -7,9 +7,10 @@
 #include <string>
 #include <glm/gtx/string_cast.hpp>
 
-
+bool debug;
 void CompoundCube::Initialize(GLFWwindow* window)
 {
+	debug = true;
 	m_input.SetWindow(window);
 	m_input.ObserveKey(GLFW_KEY_SPACE);
 	m_input.ObserveKey(GLFW_KEY_D);
@@ -31,8 +32,6 @@ void CompoundCube::Initialize(GLFWwindow* window)
 	m_input.ObserveKey(GLFW_KEY_UP);
 	m_input.ObserveKey(GLFW_KEY_DOWN);
 
-	
-
 	for (int i = -1; i < 2; ++i)
 	{
 		for (int j = -1; j < 2; ++j)
@@ -44,6 +43,15 @@ void CompoundCube::Initialize(GLFWwindow* window)
 		}
 	}
 	m_cubePositions[0].Initialize();
+
+	sides.push_back(Sides("lightRed", glm::vec3(1, 0, 0))); //left
+	sides.push_back(Sides("darkRed", glm::vec3(-1, 0, 0))); //right
+	sides.push_back(Sides("lightGreen", glm::vec3(0, 1, 0))); //up
+	sides.push_back(Sides("darkGreen", glm::vec3(0, -1, 0))); //down
+	sides.push_back(Sides("lightBlue", glm::vec3(0, 0, 1))); //back
+	sides.push_back(Sides("darkBlue", glm::vec3(0, 0, -1))); //front
+
+	FindFrontSide();
 }
 
 void CompoundCube::Render(float aspectRatio)
@@ -70,6 +78,7 @@ void CompoundCube::Update(double deltaTime)
 	if (m_input.WasKeyPressed(GLFW_KEY_SPACE))
 	{
 		m_orientationQuaternion = glm::quat(1.0f, glm::vec3(0.0f, 0.0f, 0.0f));
+		debug = true;
 	}
 
 	//Horizontale Drehungen
@@ -85,7 +94,6 @@ void CompoundCube::Update(double deltaTime)
 			}
 		}
 	}
-
 	if (m_input.WasKeyPressed(GLFW_KEY_KP_DECIMAL))
 	{
 		for (Cube& cube : m_cubePositions)
@@ -97,7 +105,6 @@ void CompoundCube::Update(double deltaTime)
 			}
 		}
 	}
-
 	if (m_input.WasKeyPressed(GLFW_KEY_KP_7))
 	{
 		for (Cube& cube : m_cubePositions)
@@ -110,7 +117,6 @@ void CompoundCube::Update(double deltaTime)
 		}
 		
 	}
-
 	if (m_input.WasKeyPressed(GLFW_KEY_KP_0))
 	{
 		for (Cube& cube : m_cubePositions)
@@ -137,7 +143,6 @@ void CompoundCube::Update(double deltaTime)
 		}
 
 	}
-
 	if (m_input.WasKeyPressed(GLFW_KEY_DOWN))
 	{
 		for (Cube& cube : m_cubePositions)
@@ -149,7 +154,6 @@ void CompoundCube::Update(double deltaTime)
 		}
 
 	}
-
 	if (m_input.WasKeyPressed(GLFW_KEY_LEFT))
 	{
 		for (Cube& cube : m_cubePositions)
@@ -161,7 +165,6 @@ void CompoundCube::Update(double deltaTime)
 		}
 
 	}
-
 	if (m_input.WasKeyPressed(GLFW_KEY_UP))
 	{
 		for (Cube& cube : m_cubePositions)
@@ -187,7 +190,6 @@ void CompoundCube::Update(double deltaTime)
 		}
 
 	}
-
 	if (m_input.WasKeyPressed(GLFW_KEY_KP_6))
 	{
 		for (Cube& cube : m_cubePositions)
@@ -199,7 +201,6 @@ void CompoundCube::Update(double deltaTime)
 		}
 
 	}
-
 	if (m_input.WasKeyPressed(GLFW_KEY_KP_1))
 	{
 		for (Cube& cube : m_cubePositions)
@@ -211,7 +212,6 @@ void CompoundCube::Update(double deltaTime)
 		}
 
 	}
-
 	if (m_input.WasKeyPressed(GLFW_KEY_KP_3))
 	{
 		for (Cube& cube : m_cubePositions)
@@ -224,8 +224,6 @@ void CompoundCube::Update(double deltaTime)
 
 	}
 	//Ende Senkrechte Drehungen
-	
-
 
 	float xVel = 0.0f;
 	if (m_input.IsKeyDown(GLFW_KEY_W))
@@ -261,21 +259,30 @@ void CompoundCube::Update(double deltaTime)
 
 	// hier geschiet die tatsächliche Rechnung des rotationsquaternions die du dir am besten nochmal anschaust
 	m_orientationQuaternion += 0.5f * ((float)deltaTime) * velocityQuaternion * m_orientationQuaternion;
-	//glm::mat4 tempmatrix = glm::mat4_cast(m_orientationQuaternion);
-	//std::cout << glm::to_string(tempmatrix) << std::endl;
-	//std::cout << "Degree: " << glm::degrees(glm::angle(m_orientationQuaternion)) << "\tAchseX: " << glm::axis(m_orientationQuaternion).x << "\tAchseY: " << glm::axis(m_orientationQuaternion).y << "\tAchseZ: " << glm::axis(m_orientationQuaternion).z << "\n";
+	
 	m_orientationQuaternion = normalize(m_orientationQuaternion);
-
-	glm::mat3 rotation = glm::mat3_cast(m_orientationQuaternion);
-
-	glm::vec3 right = rotation * glm::vec3(1, 0, 0);
-	glm::vec3 up = rotation * glm::vec3(0, 1, 0);
-	glm::vec3 front = rotation * glm::vec3(0, 0, 1);
-	if (xVel != 0 || yVel != 0 || zVel != 0) {
-		std::cout << glm::to_string(right) << std::endl;
-		std::cout << glm::to_string(up) << std::endl;
-		std::cout << glm::to_string(front) << std::endl;
-		std::cout << "\n\n";
+	
+	if (xVel != 0 || yVel != 0 || zVel != 0 || debug) {
+		FindFrontSide();
+		std::cout << "front is: " << frontSide->name << std::endl;
+		debug = false;
 	}
+
+}
+
+void CompoundCube::FindFrontSide()
+{
+	float comp = 0;
+	glm::mat3 rotation = glm::mat3_cast(m_orientationQuaternion);
+	for (Sides& side : sides)
+	{
+		glm::vec3 dir = rotation * side.direction;
+		if (glm::dot(dir, frontSideVec) > comp)
+		{
+			frontSide = &side;
+			comp = glm::dot(dir, frontSideVec);
+		}
+	}
+	
 }
 
